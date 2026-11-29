@@ -32,7 +32,7 @@ There are no Pester tests yet (`tests/` is empty; Pester is listed as a backlog 
 - Cutoff: `KeepMonths=6` keeps the current month plus the previous 5 (start-of-month based, see `Get-CutoffDate`).
 - Date source: currently `LastWriteTime` only. The spec's v1.0 decision is EXIF `DateTimeOriginal` first, `LastWriteTime` fallback — not yet implemented.
 - Log location is derived from the script's location (`Split-Path -Parent $PSScriptRoot` → `<repo>\logs`), not the current directory.
-- `Write-CsvWithHeaders` always writes a header row so empty runs still produce valid CSVs; keep using it for new CSV outputs.
+- `Write-CsvWithHeader` always writes a header row so empty runs still produce valid CSVs; keep using it for new CSV outputs.
 - Spec-mandated invariants for later phases: dry-run by default, changes only with `-Apply`; idempotent re-runs; collisions skip identical files (SHA256 in Phase 3) or get a deterministic new name; the spec's logging section lists the target CSV columns (`SourcePath, PhotoDate, YearMonth, CutoffDate, PlannedAction, TargetPath, Result, Notes`).
 - Uses `Set-StrictMode -Version Latest` and `$ErrorActionPreference = 'Stop'`; wrap possibly-scalar results in `@(...)` before `.Count`.
 - No external/online modules (spec non-goal).

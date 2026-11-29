@@ -95,7 +95,7 @@ function New-EmptyBoard {
   return ,$board
 }
 
-function Get-BlockPoints {
+function Get-BlockPoint {
   param(
     [psobject]$Piece,
     [int]$X = ([int]($Piece.X)),
@@ -120,7 +120,7 @@ function Test-Position {
     [int]$Rotation = ([int]($Piece.Rotation))
   )
 
-  foreach ($point in (Get-BlockPoints -Piece $Piece -X $X -Y $Y -Rotation $Rotation)) {
+  foreach ($point in (Get-BlockPoint -Piece $Piece -X $X -Y $Y -Rotation $Rotation)) {
     if ($point.X -lt 0 -or $point.X -ge $boardWidth) {
       return $false
     }
@@ -150,14 +150,14 @@ function Add-PieceToBoard {
     [psobject]$Piece
   )
 
-  foreach ($point in (Get-BlockPoints -Piece $Piece)) {
+  foreach ($point in (Get-BlockPoint -Piece $Piece)) {
     if ($point.Y -ge 0 -and $point.Y -lt $boardHeight -and $point.X -ge 0 -and $point.X -lt $boardWidth) {
       $Board[$point.Y, $point.X] = $Piece.Shape.Color
     }
   }
 }
 
-function Clear-CompletedLines {
+function Clear-CompletedLine {
   param([object[,]]$Board)
 
   $linesCleared = 0
@@ -219,7 +219,7 @@ function Move-Piece {
   return $false
 }
 
-function Rotate-Piece {
+function Invoke-PieceRotation {
   param(
     [object[,]]$Board,
     [psobject]$Piece
@@ -280,12 +280,12 @@ function Write-GameFrame {
   }
 
   $shadowY = Get-ShadowY -Board $Board -Piece $Piece
-  foreach ($point in (Get-BlockPoints -Piece $Piece -Y $shadowY)) {
+  foreach ($point in (Get-BlockPoint -Piece $Piece -Y $shadowY)) {
     if ($null -eq $cells[$point.Y, $point.X]) {
       $cells[$point.Y, $point.X] = 'DarkGray'
     }
   }
-  foreach ($point in (Get-BlockPoints -Piece $Piece)) {
+  foreach ($point in (Get-BlockPoint -Piece $Piece)) {
     $cells[$point.Y, $point.X] = $Piece.Shape.Color
   }
 
@@ -370,7 +370,7 @@ try {
         }
         'UpArrow' {
           if (-not $paused -and -not $gameOver) {
-            [void](Rotate-Piece -Board $board -Piece $currentPiece)
+            [void](Invoke-PieceRotation -Board $board -Piece $currentPiece)
           }
         }
         'Spacebar' {
@@ -393,7 +393,7 @@ try {
       if ($elapsed -ge $dropDelay) {
         if (-not (Move-Piece -Board $board -Piece $currentPiece -DeltaX 0 -DeltaY 1)) {
           Add-PieceToBoard -Board $board -Piece $currentPiece
-          $cleared = Clear-CompletedLines -Board $board
+          $cleared = Clear-CompletedLine -Board $board
           if ($cleared -gt 0) {
             $lines += $cleared
             $score += Get-ScoreForLines -LinesCleared $cleared
