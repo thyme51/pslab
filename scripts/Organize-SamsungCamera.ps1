@@ -50,14 +50,14 @@ function Get-CutoffDate {
     return $startOfThisMonth.AddMonths(-$KeepMonths + 1)
 }
 
-function Ensure-Directory {
+function Initialize-Directory {
     param([Parameter(Mandatory)][string]$Path)
     if (-not (Test-Path -LiteralPath $Path)) {
         New-Item -ItemType Directory -Path $Path -Force | Out-Null
     }
 }
 
-function Write-CsvWithHeaders {
+function Write-CsvWithHeader {
     param(
         [Parameter(Mandatory)][string]$Path,
         [Parameter(Mandatory)][string[]]$Properties,
@@ -67,10 +67,10 @@ function Write-CsvWithHeaders {
     foreach ($p in $Properties) {
         $nullObj | Add-Member -NotePropertyName $p -NotePropertyValue $null
     }
-    $header = ($nullObj | Select-Object $Properties | ConvertTo-Csv -NoTypeInformation)[0]
+    $header = ($nullObj | Select-Object $Properties | ConvertTo-Csv)[0]
     Set-Content -Path $Path -Value $header
     if ($InputObject -and @($InputObject).Count -gt 0) {
-        $InputObject | Select-Object $Properties | Export-Csv -NoTypeInformation -Path $Path -Append
+        $InputObject | Select-Object $Properties | Export-Csv -Path $Path -Append
     }
 }
 
@@ -107,7 +107,7 @@ $plan = foreach ($f in $files) {
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $logDir = Join-Path $repoRoot 'logs'
-Ensure-Directory -Path $logDir
+Initialize-Directory -Path $logDir
 
 $ts = Get-Date -Format 'yyyyMMdd-HHmmss'
 $planCsv = Join-Path $logDir "plan-$ts.csv"
@@ -126,7 +126,7 @@ $planProperties = @(
 )
 $summaryProperties = @('YearMonth', 'Total', 'Archive', 'Keep')
 
-Write-CsvWithHeaders -Path $planCsv -Properties $planProperties -InputObject $plan
+Write-CsvWithHeader -Path $planCsv -Properties $planProperties -InputObject $plan
 $summary =
     $plan |
     Group-Object YearMonth |
@@ -140,7 +140,7 @@ $summary =
             Keep      = @($g | Where-Object PlannedAction -eq 'Keep').Count
         }
     }
-Write-CsvWithHeaders -Path $summaryCsv -Properties $summaryProperties -InputObject $summary
+Write-CsvWithHeader -Path $summaryCsv -Properties $summaryProperties -InputObject $summary
 
 $total = @($plan).Count
 $archive = @($plan | Where-Object PlannedAction -eq 'Archive').Count

@@ -10,7 +10,7 @@
 #   .\shift-timestamp-filenames.ps1 -NameFilter "*_GX*"      # match andre GoPro-praefixer (GX, GL osv.)
 
 param(
-    [string]$Folder = "C:\Users\jorge\OneDrive\Videoer",
+    [string]$Folder = "C:\Ukraine",
     [string]$NameFilter = "*_GH*",
     [int]$HoursToSubtract = 1,
     [switch]$WhatIf
