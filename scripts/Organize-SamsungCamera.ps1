@@ -109,9 +109,18 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 $logDir = Join-Path $repoRoot 'logs'
 Initialize-Directory -Path $logDir
 
-$ts = Get-Date -Format 'yyyyMMdd-HHmmss'
-$planCsv = Join-Path $logDir "plan-$ts.csv"
-$summaryCsv = Join-Path $logDir "summary-$ts.csv"
+# Milliseconds avoid collisions between runs started in the same second;
+# the counter guarantees a previous run's logs are never overwritten.
+$ts = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
+$suffix = ''
+$n = 0
+while ((Test-Path (Join-Path $logDir "plan-$ts$suffix.csv")) -or
+       (Test-Path (Join-Path $logDir "summary-$ts$suffix.csv"))) {
+    $n++
+    $suffix = "-$n"
+}
+$planCsv = Join-Path $logDir "plan-$ts$suffix.csv"
+$summaryCsv = Join-Path $logDir "summary-$ts$suffix.csv"
 Write-Verbose "Plan CSV: $planCsv"
 Write-Verbose "Summary CSV: $summaryCsv"
 
