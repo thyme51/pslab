@@ -7,7 +7,7 @@
 #   .\rename-to-dash-format.ps1 -WhatIf        # vis kun hvad der ville ske
 
 param(
-    [string]$Folder = "C:\Users\jorge\OneDrive\Videoer",
+    [string]$Folder = "C:\Ukraine",
     [switch]$WhatIf
 )
 
